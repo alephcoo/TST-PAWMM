@@ -1,0 +1,18 @@
+[
+  { "name": "Nasi goreng", "category": "makanan", "portion_label": "1 piring (250 g)", "sugar": 4, "salt": 2.5, "fat": 18, "caffeine": 0, "alcohol": 0, "is_verified": false },
+  { "name": "Soto ayam", "category": "makanan", "portion_label": "1 mangkuk (350 g)", "sugar": 3, "salt": 3.0, "fat": 10, "caffeine": 0, "alcohol": 0, "is_verified": false },
+  { "name": "Bakso", "category": "makanan", "portion_label": "1 mangkuk (350 g)", "sugar": 3, "salt": 3.5, "fat": 15, "caffeine": 0, "alcohol": 0, "is_verified": false },
+  { "name": "Mie ayam", "category": "makanan", "portion_label": "1 mangkuk (300 g)", "sugar": 5, "salt": 3.0, "fat": 14, "caffeine": 0, "alcohol": 0, "is_verified": false },
+  { "name": "Gado-gado", "category": "makanan", "portion_label": "1 porsi (300 g)", "sugar": 8, "salt": 2.0, "fat": 14, "caffeine": 0, "alcohol": 0, "is_verified": false },
+  { "name": "Sate ayam", "category": "makanan", "portion_label": "10 tusuk", "sugar": 12, "salt": 2.0, "fat": 20, "caffeine": 0, "alcohol": 0, "is_verified": false },
+  { "name": "Gudeg", "category": "makanan", "portion_label": "1 porsi (250 g)", "sugar": 15, "salt": 2.0, "fat": 18, "caffeine": 0, "alcohol": 0, "is_verified": false },
+  { "name": "Lumpia", "category": "makanan", "portion_label": "2 buah (120 g)", "sugar": 4, "salt": 1.5, "fat": 12, "caffeine": 0, "alcohol": 0, "is_verified": false },
+  { "name": "Keripik singkong", "category": "camilan", "portion_label": "1 bungkus (50 g)", "sugar": 1, "salt": 1.0, "fat": 15, "caffeine": 0, "alcohol": 0, "is_verified": false },
+  { "name": "Teh manis", "category": "minuman", "portion_label": "1 gelas (250 ml)", "sugar": 20, "salt": 0, "fat": 0, "caffeine": 30, "alcohol": 0, "is_verified": false },
+  { "name": "Kopi hitam", "category": "minuman", "portion_label": "1 cangkir (200 ml)", "sugar": 0, "salt": 0, "fat": 0, "caffeine": 95, "alcohol": 0, "is_verified": false },
+  { "name": "Kopi susu gula aren", "category": "minuman", "portion_label": "1 gelas (250 ml)", "sugar": 25, "salt": 0, "fat": 5, "caffeine": 80, "alcohol": 0, "is_verified": false },
+  { "name": "Es cendol", "category": "minuman", "portion_label": "1 gelas (300 ml)", "sugar": 30, "salt": 0, "fat": 6, "caffeine": 0, "alcohol": 0, "is_verified": false },
+  { "name": "Wedang jahe", "category": "minuman", "portion_label": "1 gelas (250 ml)", "sugar": 15, "salt": 0, "fat": 0, "caffeine": 0, "alcohol": 0, "is_verified": false },
+  { "name": "Air mineral", "category": "minuman", "portion_label": "1 gelas (250 ml)", "sugar": 0, "salt": 0, "fat": 0, "caffeine": 0, "alcohol": 0, "is_verified": false },
+  { "name": "Bir", "category": "minuman", "portion_label": "1 botol (330 ml)", "sugar": 0, "salt": 0, "fat": 0, "caffeine": 0, "alcohol": 13, "is_verified": false }
+]
