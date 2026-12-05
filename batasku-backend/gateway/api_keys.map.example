@@ -1,5 +1,0 @@
-# Salin menjadi api_keys.map (file itu di-gitignore) lalu ganti key.
-# Format: <key> <nama_klien>;
-GANTI_KEY_GHOSTING ghosting;
-GANTI_KEY_PACE pace;
-GANTI_KEY_BATASKU_APP batasku_app;
