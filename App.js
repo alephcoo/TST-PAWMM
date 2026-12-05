@@ -1,14 +1,35 @@
-﻿import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { getCurrentUser } from './src/services/ApiService';
 
 import LoginScreen from './src/screens/LoginScreen';
 import HomeScreen from './src/screens/HomeScreen';
 import IntakeScreen from './src/screens/IntakeScreen';
+import PartnerScreen from './src/screens/PartnerScreen';
 import ProfileScreen from './src/screens/ProfileScreen';
+import DestinationDetailScreen from './src/screens/DestinationDetailScreen';
 
 const Tab = createBottomTabNavigator();
+const Stack = createNativeStackNavigator();
+
+function MainTabs({ user, onLogout }) {
+  return (
+    <Tab.Navigator screenOptions={{ headerShown: false, tabBarActiveTintColor: '#0F766E' }}>
+      <Tab.Screen name="Beranda">
+        {() => <HomeScreen user={user} />}
+      </Tab.Screen>
+      <Tab.Screen name="Catat">
+        {() => <IntakeScreen user={user} />}
+      </Tab.Screen>
+      <Tab.Screen name="Mitra" component={PartnerScreen} />
+      <Tab.Screen name="Profil">
+        {() => <ProfileScreen user={user} onLogout={onLogout} />}
+      </Tab.Screen>
+    </Tab.Navigator>
+  );
+}
 
 export default function App() {
   const [user, setUser] = useState(null);
@@ -27,17 +48,19 @@ export default function App() {
 
   return (
     <NavigationContainer>
-      <Tab.Navigator screenOptions={{ headerShown: false, tabBarActiveTintColor: '#0F766E' }}>
-        <Tab.Screen name="Beranda">
-          {() => <HomeScreen user={user} />}
-        </Tab.Screen>
-        <Tab.Screen name="Catat">
-          {() => <IntakeScreen user={user} />}
-        </Tab.Screen>
-        <Tab.Screen name="Profil">
-          {() => <ProfileScreen user={user} onLogout={() => setUser(null)} />}
-        </Tab.Screen>
-      </Tab.Navigator>
+      <Stack.Navigator>
+        <Stack.Screen name="MainTabs" options={{ headerShown: false }}>
+          {() => <MainTabs user={user} onLogout={() => setUser(null)} />}
+        </Stack.Screen>
+        <Stack.Screen
+          name="DestinationDetail"
+          component={DestinationDetailScreen}
+          options={({ route }) => ({
+            title: route.params?.title || 'Detail Destinasi Kuliner',
+            headerTintColor: '#0F766E',
+          })}
+        />
+      </Stack.Navigator>
     </NavigationContainer>
   );
 }

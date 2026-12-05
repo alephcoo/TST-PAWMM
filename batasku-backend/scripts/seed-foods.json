@@ -1,6 +1,72 @@
 [
   {
-    "name": "Soto ayam",
+    "name": "Roti Kembang Waru (Purbayan)",
+    "category": "Kuliner Purbayan - Yogyakarta",
+    "portion_label": "1 buah (40 g)",
+    "sugar": 12,
+    "salt": 0.2,
+    "fat": 5,
+    "caffeine": 0,
+    "alcohol": 0,
+    "is_verified": false
+  },
+  {
+    "name": "Kue Ukel & Banjar (Purbayan)",
+    "category": "Kuliner Purbayan - Yogyakarta",
+    "portion_label": "2 buah (50 g)",
+    "sugar": 16,
+    "salt": 0.3,
+    "fat": 6,
+    "caffeine": 0,
+    "alcohol": 0,
+    "is_verified": false
+  },
+  {
+    "name": "Nasi Briyani Kampung Melayu",
+    "category": "Kuliner Kampung Melayu - Semarang",
+    "portion_label": "1 piring (300 g)",
+    "sugar": 4,
+    "salt": 2.4,
+    "fat": 22,
+    "caffeine": 0,
+    "alcohol": 0,
+    "is_verified": false
+  },
+  {
+    "name": "Roti Maryam Kampung Melayu",
+    "category": "Kuliner Kampung Melayu - Semarang",
+    "portion_label": "1 lembar (80 g)",
+    "sugar": 10,
+    "salt": 0.6,
+    "fat": 14,
+    "caffeine": 0,
+    "alcohol": 0,
+    "is_verified": false
+  },
+  {
+    "name": "Klepon & Getuk Pasar Jaten",
+    "category": "Kuliner Kampung Jawi - Semarang",
+    "portion_label": "1 porsi (100 g)",
+    "sugar": 22,
+    "salt": 0.3,
+    "fat": 4,
+    "caffeine": 0,
+    "alcohol": 0,
+    "is_verified": false
+  },
+  {
+    "name": "Wedang Jahe Pasar Jaten",
+    "category": "Kuliner Kampung Jawi - Semarang",
+    "portion_label": "1 gelas (250 ml)",
+    "sugar": 18,
+    "salt": 0.1,
+    "fat": 0,
+    "caffeine": 0,
+    "alcohol": 0,
+    "is_verified": false
+  },
+  {
+    "name": "Soto Ayam",
     "category": "Makanan Berat",
     "portion_label": "1 mangkuk (350 g)",
     "sugar": 3,
@@ -11,7 +77,7 @@
     "is_verified": false
   },
   {
-    "name": "Bakso",
+    "name": "Bakso Kuah",
     "category": "Makanan Berat",
     "portion_label": "1 mangkuk (350 g)",
     "sugar": 3,
@@ -22,18 +88,7 @@
     "is_verified": false
   },
   {
-    "name": "Mie ayam",
-    "category": "Makanan Berat",
-    "portion_label": "1 mangkuk (300 g)",
-    "sugar": 5,
-    "salt": 3.0,
-    "fat": 14,
-    "caffeine": 0,
-    "alcohol": 0,
-    "is_verified": false
-  },
-  {
-    "name": "Gado-gado",
+    "name": "Gado-Gado",
     "category": "Makanan Berat",
     "portion_label": "1 porsi (300 g)",
     "sugar": 8,
@@ -44,18 +99,7 @@
     "is_verified": false
   },
   {
-    "name": "Sate ayam",
-    "category": "Makanan Berat",
-    "portion_label": "10 tusuk",
-    "sugar": 12,
-    "salt": 2.0,
-    "fat": 20,
-    "caffeine": 0,
-    "alcohol": 0,
-    "is_verified": false
-  },
-  {
-    "name": "Gudeg",
+    "name": "Gudeg Yogyakarta",
     "category": "Makanan Berat",
     "portion_label": "1 porsi (250 g)",
     "sugar": 15,
@@ -66,8 +110,8 @@
     "is_verified": false
   },
   {
-    "name": "Lumpia",
-    "category": "Makanan Berat",
+    "name": "Lumpia Semarang",
+    "category": "Camilan",
     "portion_label": "2 buah (120 g)",
     "sugar": 4,
     "salt": 1.5,
@@ -77,29 +121,7 @@
     "is_verified": false
   },
   {
-    "name": "Keripik singkong",
-    "category": "Camilan",
-    "portion_label": "1 bungkus (50 g)",
-    "sugar": 1,
-    "salt": 1.0,
-    "fat": 15,
-    "caffeine": 0,
-    "alcohol": 0,
-    "is_verified": false
-  },
-  {
-    "name": "Teh manis",
-    "category": "Minuman",
-    "portion_label": "1 gelas (250 ml)",
-    "sugar": 20,
-    "salt": 0,
-    "fat": 0,
-    "caffeine": 30,
-    "alcohol": 0,
-    "is_verified": false
-  },
-  {
-    "name": "Kopi hitam",
+    "name": "Kopi Hitam Tanpa Gula",
     "category": "Minuman",
     "portion_label": "1 cangkir (200 ml)",
     "sugar": 0,
@@ -110,29 +132,18 @@
     "is_verified": false
   },
   {
-    "name": "Es cendol",
+    "name": "Es Cendol",
     "category": "Minuman",
     "portion_label": "1 gelas (300 ml)",
     "sugar": 30,
-    "salt": 0,
+    "salt": 0.2,
     "fat": 6,
     "caffeine": 0,
     "alcohol": 0,
     "is_verified": false
   },
   {
-    "name": "Wedang jahe",
-    "category": "Minuman",
-    "portion_label": "1 gelas (250 ml)",
-    "sugar": 15,
-    "salt": 0,
-    "fat": 0,
-    "caffeine": 0,
-    "alcohol": 0,
-    "is_verified": false
-  },
-  {
-    "name": "Air mineral",
+    "name": "Air Mineral",
     "category": "Minuman",
     "portion_label": "1 gelas (250 ml)",
     "sugar": 0,
@@ -140,17 +151,6 @@
     "fat": 0,
     "caffeine": 0,
     "alcohol": 0,
-    "is_verified": false
-  },
-  {
-    "name": "Bir",
-    "category": "Minuman",
-    "portion_label": "1 botol (330 ml)",
-    "sugar": 0,
-    "salt": 0,
-    "fat": 0,
-    "caffeine": 0,
-    "alcohol": 13,
-    "is_verified": false
+    "is_verified": true
   }
 ]

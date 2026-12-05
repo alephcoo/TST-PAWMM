@@ -1,6 +1,8 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert } from 'react-native';
 import { loginUser, registerUser } from '../services/ApiService';
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function LoginScreen({ onLoginSuccess }) {
   const [isRegister, setIsRegister] = useState(false);
@@ -10,15 +12,25 @@ export default function LoginScreen({ onLoginSuccess }) {
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async () => {
-    if (!email || !password || (isRegister && !name)) {
+    const cleanEmail = email.trim().toLowerCase();
+    const cleanName = name.trim();
+
+    if (!cleanEmail || !password || (isRegister && !cleanName)) {
       return Alert.alert('Validasi', 'Semua kolom wajib diisi.');
     }
+    if (!EMAIL_REGEX.test(cleanEmail)) {
+      return Alert.alert('Validasi Email', 'Format alamat email tidak valid.');
+    }
+    if (password.length < 8) {
+      return Alert.alert('Validasi Password', 'Password minimal 8 karakter.');
+    }
+
     setLoading(true);
     try {
       if (isRegister) {
-        await registerUser(name, email, password);
+        await registerUser(cleanName, cleanEmail, password);
       }
-      const res = await loginUser(email, password);
+      const res = await loginUser(cleanEmail, password);
       onLoginSuccess(res.record);
     } catch (err) {
       Alert.alert('Gagal', err.message);

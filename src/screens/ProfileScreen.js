@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, Text, TextInput, Switch, TouchableOpacity, ScrollView, Alert, StyleSheet } from 'react-native';
 import { getMyProfile, saveProfile, logoutUser } from '../services/ApiService';
 
@@ -9,7 +9,8 @@ export default function ProfileScreen({ user, onLogout }) {
   const [height, setHeight] = useState('170');
   const [hasDiabetes, setHasDiabetes] = useState(false);
   const [hasHypertension, setHasHypertension] = useState(false);
-  const [hasCholesterol, setHasCholesterol] = useState(false);
+  const [isPregnant, setIsPregnant] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     (async () => {
@@ -22,25 +23,40 @@ export default function ProfileScreen({ user, onLogout }) {
           setHeight(String(p.height || 170));
           setHasDiabetes(Boolean(p.has_diabetes));
           setHasHypertension(Boolean(p.has_hypertension));
-          setHasCholesterol(Boolean(p.has_cholesterol));
+          setIsPregnant(Boolean(p.is_pregnant));
         }
       } catch (err) {
         console.error(err);
       }
     })();
-  }, []);
+  }, [user.id]);
 
   const handleSave = async () => {
+    const numAge = Number(age);
+    const numWeight = Number(weight);
+    const numHeight = Number(height);
+
+    if (!Number.isFinite(numAge) || numAge < 5 || numAge > 120) {
+      return Alert.alert('Validasi Usia', 'Masukkan usia yang wajar (5 - 120 tahun).');
+    }
+    if (!Number.isFinite(numWeight) || numWeight < 15 || numWeight > 300) {
+      return Alert.alert('Validasi Berat Badan', 'Masukkan berat badan antara 15 - 300 kg.');
+    }
+    if (!Number.isFinite(numHeight) || numHeight < 80 || numHeight > 250) {
+      return Alert.alert('Validasi Tinggi Badan', 'Masukkan tinggi badan antara 80 - 250 cm.');
+    }
+
+    setSaving(true);
     try {
       const saved = await saveProfile(
         user.id,
         {
-          age: Number(age),
-          weight: Number(weight),
-          height: Number(height),
+          age: numAge,
+          weight: numWeight,
+          height: numHeight,
           has_diabetes: hasDiabetes,
           has_hypertension: hasHypertension,
-          has_cholesterol: hasCholesterol,
+          is_pregnant: isPregnant,
         },
         profileId
       );
@@ -48,6 +64,8 @@ export default function ProfileScreen({ user, onLogout }) {
       Alert.alert('Berhasil', 'Profil disimpan & batas harian otomatis diperbarui oleh server!');
     } catch (err) {
       Alert.alert('Gagal', err.message);
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -79,12 +97,14 @@ export default function ProfileScreen({ user, onLogout }) {
         <Switch value={hasHypertension} onValueChange={setHasHypertension} />
       </View>
       <View style={styles.switchRow}>
-        <Text>Riwayat Kolesterol (Batasi Lemak)</Text>
-        <Switch value={hasCholesterol} onValueChange={setHasCholesterol} />
+        <Text>Sedang Hamil (Batasi Kafein & Alkohol = 0)</Text>
+        <Switch value={isPregnant} onValueChange={setIsPregnant} />
       </View>
 
-      <TouchableOpacity style={styles.saveBtn} onPress={handleSave}>
-        <Text style={styles.saveBtnText}>Simpan & Hitung Batas Harian</Text>
+      <TouchableOpacity style={styles.saveBtn} onPress={handleSave} disabled={saving}>
+        <Text style={styles.saveBtnText}>
+          {saving ? 'Menyimpan...' : 'Simpan & Hitung Batas Harian'}
+        </Text>
       </TouchableOpacity>
 
       <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout}>
