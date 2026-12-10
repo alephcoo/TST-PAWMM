@@ -1,5 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, TextInput, FlatList, TouchableOpacity, Alert, StyleSheet } from 'react-native';
+import {
+  View,
+  Text,
+  TextInput,
+  FlatList,
+  TouchableOpacity,
+  Alert,
+  Keyboard,
+  StyleSheet,
+} from 'react-native';
 import { getFoods, logIntake } from '../services/ApiService';
 
 export default function IntakeScreen({ user, route, initialSearch = '' }) {
@@ -41,10 +50,13 @@ export default function IntakeScreen({ user, route, initialSearch = '' }) {
 
     setSubmitting(true);
     try {
-      await logIntake(user.id, selectedFood, parsedPortion);
+      const saved = await logIntake(user.id, selectedFood, parsedPortion);
+      Keyboard.dismiss();
       Alert.alert(
         'Tercatat!',
-        `${selectedFood.name} (${parsedPortion} porsi) berhasil disimpan ke riwayat hari ini.`
+        saved?._merged
+          ? `${selectedFood.name} ditambah +${parsedPortion} porsi (total hari ini: ${saved._totalPortion} porsi).`
+          : `${selectedFood.name} (${parsedPortion} porsi) berhasil disimpan ke riwayat hari ini.`
       );
       setSelectedFood(null);
       setPortion('1');
@@ -53,6 +65,12 @@ export default function IntakeScreen({ user, route, initialSearch = '' }) {
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const handleCancelSelection = () => {
+    Keyboard.dismiss();
+    setSelectedFood(null);
+    setPortion('1');
   };
 
   return (
@@ -83,12 +101,19 @@ export default function IntakeScreen({ user, route, initialSearch = '' }) {
           return (
             <TouchableOpacity
               style={[styles.foodCard, active && styles.foodCardActive]}
-              onPress={() => setSelectedFood(item)}
+              onPress={() => {
+                if (active) {
+                  handleCancelSelection();
+                } else {
+                  setSelectedFood(item);
+                  setPortion('1');
+                }
+              }}
             >
-              <Text style={styles.foodName}>
-                {item.name} ({item.portion_label || '1 porsi'})
+              <Text style={styles.foodName}>{item.name}</Text>
+              <Text style={styles.categoryText}>
+                {item.category || 'Umum'} · Takaran: {item.portion_label || '1 porsi'}
               </Text>
-              <Text style={styles.categoryText}>{item.category || 'Umum'}</Text>
               <Text style={styles.nutrientText}>
                 Gula: {item.sugar || 0}g · Garam: {item.salt || 0}g · Lemak: {item.fat || 0}g · Kafein: {item.caffeine || 0}mg
               </Text>
@@ -99,7 +124,18 @@ export default function IntakeScreen({ user, route, initialSearch = '' }) {
 
       {selectedFood && (
         <View style={styles.bottomPanel}>
-          <Text style={styles.selectedLabel}>Dipilih: {selectedFood.name}</Text>
+          <View style={styles.panelHeader}>
+            <Text style={styles.selectedLabel} numberOfLines={1}>
+              Dipilih: {selectedFood.name}
+            </Text>
+            <TouchableOpacity
+              style={styles.cancelSelectionBtn}
+              onPress={handleCancelSelection}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            >
+              <Text style={styles.cancelSelectionText}>✕ Batal</Text>
+            </TouchableOpacity>
+          </View>
           <View style={styles.row}>
             <TextInput
               style={styles.portionInput}
@@ -133,8 +169,11 @@ const styles = StyleSheet.create({
   foodName: { fontSize: 15, fontWeight: 'bold', color: '#1E293B' },
   categoryText: { fontSize: 11, color: '#0F766E', fontWeight: '600', marginTop: 2 },
   nutrientText: { fontSize: 12, color: '#64748B', marginTop: 4 },
-  bottomPanel: { backgroundColor: '#FFF', padding: 14, borderRadius: 12, borderTopWidth: 1, borderColor: '#CBD5E1' },
-  selectedLabel: { fontWeight: 'bold', color: '#0F766E', marginBottom: 8 },
+  bottomPanel: { backgroundColor: '#FFF', padding: 14, borderRadius: 12, borderWidth: 1, borderColor: '#CBD5E1', marginTop: 6 },
+  panelHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10, gap: 8 },
+  selectedLabel: { flex: 1, fontWeight: 'bold', color: '#0F766E', fontSize: 14 },
+  cancelSelectionBtn: { backgroundColor: '#F1F5F9', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8 },
+  cancelSelectionText: { color: '#475569', fontSize: 12, fontWeight: '700' },
   row: { flexDirection: 'row', gap: 10 },
   portionInput: { width: 80, borderWidth: 1, borderColor: '#CBD5E1', borderRadius: 8, padding: 10, textAlign: 'center' },
   saveBtn: { flex: 1, backgroundColor: '#0F766E', borderRadius: 8, justifyContent: 'center', alignItems: 'center' },

@@ -320,9 +320,21 @@ export default function PartnerScreen({ navigation, user }) {
           {/* Active Quiz Session */}
           {quizSession && (
             <View style={styles.quizContainer}>
-              <Text style={styles.quizHeader}>
-                Sesi Kuis ({Object.keys(quizAnswers).length}/{quizSession.questions?.length || 0} terjawab)
-              </Text>
+              <View style={styles.quizHeaderRow}>
+                <Text style={styles.quizHeader}>
+                  Sesi Kuis ({Object.keys(quizAnswers).length}/{quizSession.questions?.length || 0} terjawab)
+                </Text>
+                <TouchableOpacity
+                  style={styles.closeQuizBtn}
+                  onPress={() => {
+                    setQuizSession(null);
+                    setQuizAnswers({});
+                    setQuizResult(null);
+                  }}
+                >
+                  <Text style={styles.closeQuizText}>✕ Tutup</Text>
+                </TouchableOpacity>
+              </View>
 
               {quizResult && (
                 <View
@@ -433,7 +445,10 @@ const styles = StyleSheet.create({
   quizStartBtn: { backgroundColor: '#0F766E', paddingVertical: 11, borderRadius: 8, alignItems: 'center' },
   quizStartBtnText: { color: '#FFF', fontWeight: 'bold', fontSize: 13 },
   quizContainer: { backgroundColor: '#FFF', padding: 14, borderRadius: 12, borderWidth: 1, borderColor: '#CBD5E1' },
-  quizHeader: { fontSize: 15, fontWeight: 'bold', color: '#0F172A', marginBottom: 10 },
+  quizHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 },
+  quizHeader: { fontSize: 15, fontWeight: 'bold', color: '#0F172A' },
+  closeQuizBtn: { backgroundColor: '#F1F5F9', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8 },
+  closeQuizText: { fontSize: 12, fontWeight: '700', color: '#475569' },
   resultBox: { padding: 12, borderRadius: 10, marginBottom: 12 },
   resultPass: { backgroundColor: '#DCFCE7', borderWidth: 1, borderColor: '#86EFAC' },
   resultRetry: { backgroundColor: '#FEF3C7', borderWidth: 1, borderColor: '#FDE047' },

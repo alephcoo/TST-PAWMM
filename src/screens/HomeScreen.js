@@ -1,7 +1,12 @@
 import React, { useState, useCallback } from 'react';
 import { View, Text, ScrollView, RefreshControl, TouchableOpacity, Alert, StyleSheet } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
-import { getDailyLimit, getTodayIntakes, deleteIntake } from '../services/ApiService';
+import {
+  getDailyLimit,
+  getTodayIntakes,
+  updateIntakePortion,
+  deleteIntake,
+} from '../services/ApiService';
 
 export default function HomeScreen({ user }) {
   const [limit, setLimit] = useState(null);
@@ -40,6 +45,32 @@ export default function HomeScreen({ user }) {
     } catch (err) {
       Alert.alert('Gagal Menghapus', err.message);
     }
+  };
+
+  const handleAdjustPortion = async (item, delta) => {
+    const currentPortion = Number(item.portion || 1);
+    const step = currentPortion < 1 && delta < 0 ? currentPortion : 1;
+    const nextPortion = Number((currentPortion + delta * step).toFixed(2));
+    try {
+      await updateIntakePortion(item.id, nextPortion);
+      await loadData();
+    } catch (err) {
+      Alert.alert('Gagal Mengubah Porsi', err.message);
+    }
+  };
+
+  const formatItemNutrients = (item) => {
+    const p = Number(item.portion || 1);
+    const s = (Number(item.sugar || 0) * p).toFixed(1);
+    const na = (Number(item.salt || 0) * p).toFixed(1);
+    const f = (Number(item.fat || 0) * p).toFixed(1);
+    const caf = Math.round(Number(item.caffeine || 0) * p);
+    const alc = (Number(item.alcohol || 0) * p).toFixed(1);
+
+    const parts = [`Gula ${s}g`, `Garam ${na}g`, `Lemak ${f}g`];
+    if (caf > 0) parts.push(`Kafein ${caf}mg`);
+    if (Number(alc) > 0) parts.push(`Alkohol ${alc}g`);
+    return parts.join(' · ');
   };
 
   const totals = intakes.reduce(
@@ -119,17 +150,33 @@ export default function HomeScreen({ user }) {
       ) : (
         intakes.map((item) => (
           <View key={item.id} style={styles.historyItem}>
-            <View style={{ flex: 1 }}>
+            <View style={{ flex: 1, paddingRight: 8 }}>
               <Text style={styles.foodName}>
                 {item.food_name || item.expand?.food?.name || 'Makanan'}
               </Text>
-              <Text style={styles.portionText}>
-                {item.portion} porsi · Gula {(Number(item.sugar || 0) * Number(item.portion || 1)).toFixed(1)}g
-              </Text>
+              <Text style={styles.portionBadgeText}>{item.portion} porsi</Text>
+              <Text style={styles.portionText}>{formatItemNutrients(item)}</Text>
             </View>
-            <TouchableOpacity onPress={() => handleDelete(item.id)}>
-              <Text style={styles.deleteText}>Hapus</Text>
-            </TouchableOpacity>
+            <View style={styles.actionGroup}>
+              <TouchableOpacity
+                style={styles.stepBtn}
+                onPress={() => handleAdjustPortion(item, -1)}
+              >
+                <Text style={styles.stepBtnText}>−</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.stepBtn}
+                onPress={() => handleAdjustPortion(item, 1)}
+              >
+                <Text style={styles.stepBtnText}>+</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.deletePill}
+                onPress={() => handleDelete(item.id)}
+              >
+                <Text style={styles.deleteText}>Hapus</Text>
+              </TouchableOpacity>
+            </View>
           </View>
         ))
       )}
@@ -156,9 +203,14 @@ const styles = StyleSheet.create({
   fill: { height: '100%' },
   sectionTitle: { fontSize: 16, fontWeight: 'bold', marginTop: 12, marginBottom: 8, color: '#0F172A' },
   emptyText: { fontSize: 13, color: '#64748B', marginBottom: 12 },
-  historyItem: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#FFF', padding: 12, borderRadius: 8, marginBottom: 8 },
-  foodName: { fontWeight: '600', color: '#1E293B' },
-  portionText: { color: '#64748B', fontSize: 12, marginTop: 2 },
+  historyItem: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#FFF', padding: 12, borderRadius: 10, marginBottom: 8, borderWidth: 1, borderColor: '#E2E8F0' },
+  foodName: { fontWeight: '700', color: '#1E293B', fontSize: 14 },
+  portionBadgeText: { color: '#0F766E', fontSize: 12, fontWeight: '700', marginTop: 2 },
+  portionText: { color: '#64748B', fontSize: 11.5, marginTop: 2, lineHeight: 16 },
+  actionGroup: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  stepBtn: { width: 28, height: 28, borderRadius: 7, backgroundColor: '#F0FDFA', borderWidth: 1, borderColor: '#99F6E4', alignItems: 'center', justifyContent: 'center' },
+  stepBtnText: { color: '#0F766E', fontWeight: 'bold', fontSize: 16, lineHeight: 18 },
+  deletePill: { paddingHorizontal: 8, paddingVertical: 5, borderRadius: 7, backgroundColor: '#FEF2F2' },
   deleteText: { color: '#DC2626', fontSize: 12, fontWeight: '600' },
   disclaimer: { fontSize: 11, color: '#64748B', marginTop: 12, marginBottom: 32, lineHeight: 16 },
 });

@@ -1,0 +1,33 @@
+{
+  "cli": {
+    "version": ">= 12.0.0",
+    "appVersionSource": "local"
+  },
+  "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal"
+    },
+    "preview": {
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://apaaja.stei.fun/api",
+        "EXPO_PUBLIC_GHOSTING_API_URL": "https://stw.stei.site/api",
+        "EXPO_PUBLIC_PACE_API_URL": "https://placeholder.stei.site/api"
+      }
+    },
+    "production": {
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://apaaja.stei.fun/api",
+        "EXPO_PUBLIC_GHOSTING_API_URL": "https://stw.stei.site/api",
+        "EXPO_PUBLIC_PACE_API_URL": "https://placeholder.stei.site/api"
+      }
+    }
+  }
+}

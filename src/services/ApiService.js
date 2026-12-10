@@ -181,82 +181,222 @@ export async function getCurrentUser() {
 }
 
 // ---- 2. PROFILES & DAILY LIMITS BATASKU ----
+export function computeLimitsFromProfile(profile) {
+  const age = Number(profile?.age) || 25;
+  const weight = Number(profile?.weight) || 60;
+  const isPregnant = Boolean(profile?.is_pregnant);
+  const hasDiabetes = Boolean(profile?.has_diabetes);
+  const hasHypertension = Boolean(profile?.has_hypertension);
+
+  return {
+    sugar_max: hasDiabetes ? 25 : 50,
+    salt_max: hasHypertension ? 3 : 5,
+    fat_max: Math.round(weight * 0.9),
+    caffeine_max: isPregnant ? 200 : age < 18 ? 100 : 400,
+    alcohol_max: isPregnant || age < 18 || hasDiabetes || hasHypertension ? 0 : 14,
+  };
+}
+
 export async function getMyProfile(userId) {
   const filter = encodeURIComponent(`user='${userId}'`);
-  const data = await request(`/profiles?filter=${filter}`, { auth: true });
-  return data.items?.[0] || null;
+  const data = await request(`/profiles?filter=${filter}&perPage=20`, { auth: true });
+  const items = data.items || [];
+  return items.length > 0 ? items[items.length - 1] : null;
 }
 
 export async function saveProfile(userId, payload, existingId = null) {
-  if (existingId) {
-    return request(`/profiles/${existingId}`, {
-      method: 'PATCH',
-      auth: true,
-      body: payload,
-    });
+  let targetId = existingId;
+  if (!targetId) {
+    try {
+      const current = await getMyProfile(userId);
+      if (current?.id) targetId = current.id;
+    } catch (_) {
+      // Lanjut buat record baru jika belum ada
+    }
   }
-  return request('/profiles', {
-    method: 'POST',
-    auth: true,
-    body: { user: userId, ...payload },
-  });
+
+  try {
+    if (targetId) {
+      return await request(`/profiles/${targetId}`, {
+        method: 'PATCH',
+        auth: true,
+        body: payload,
+      });
+    }
+    return await request('/profiles', {
+      method: 'POST',
+      auth: true,
+      body: { user: userId, ...payload },
+    });
+  } catch (err) {
+    // Jika SQLite STB sudah berhasil menyimpan record profiles namun post-hook Goja lama
+    // belum di-rebuild di STB (mengembalikan HTTP 400 pasca-commit), verifikasi isi DB STB:
+    if (err.status === 400) {
+      const verified = await getMyProfile(userId);
+      if (
+        verified &&
+        Number(verified.age) === Number(payload.age) &&
+        Number(verified.weight) === Number(payload.weight) &&
+        Number(verified.height) === Number(payload.height) &&
+        Boolean(verified.has_diabetes) === Boolean(payload.has_diabetes) &&
+        Boolean(verified.has_hypertension) === Boolean(payload.has_hypertension) &&
+        Boolean(verified.is_pregnant) === Boolean(payload.is_pregnant)
+      ) {
+        return verified;
+      }
+    }
+    throw err;
+  }
 }
 
 export async function getDailyLimit(userId) {
   const filter = encodeURIComponent(`user='${userId}'`);
-  const data = await request(`/limits?filter=${filter}`, { auth: true });
-  return data.items?.[0] || null;
+  const [limitData, profile] = await Promise.all([
+    request(`/limits?filter=${filter}`, { auth: true }).catch(() => ({ items: [] })),
+    getMyProfile(userId).catch(() => null),
+  ]);
+  const serverLimit = limitData.items?.[0] || null;
+  if (!profile) {
+    return serverLimit;
+  }
+  const computed = computeLimitsFromProfile(profile);
+  return {
+    ...(serverLimit || {}),
+    user: userId,
+    ...computed,
+  };
 }
 
 export async function getDailySummary() {
   return request('/batasku/summary', { auth: true });
 }
 
-// ---- 3. FOODS (Katalog Makanan BatasKu + Cache Lokal) ----
+// ---- 3. FOODS (Katalog Makanan BatasKu + Cache Lokal & Pencarian Toleran Ejaan) ----
+function normalizeFoodQuery(str) {
+  return String(str || '')
+    .toLowerCase()
+    .replace(/biryani/g, 'briyani')
+    .trim();
+}
+
 export async function getFoods(search = '') {
-  const query = search
-    ? `?filter=${encodeURIComponent(`(name~'${search.replace(/'/g, '')}' || category~'${search.replace(/'/g, '')}')`)}&perPage=50`
-    : '?perPage=50&sort=name';
   try {
-    const data = await request(`/foods${query}`);
+    const data = await request('?perPage=100&sort=name'.replace(/^\?/, '/foods?'));
     const items = data.items || [];
-    if (!search && items.length > 0) {
+    if (items.length > 0) {
       await AsyncStorage.setItem('cache_batasku_foods', JSON.stringify(items));
     }
-    return items;
+    if (!search.trim()) return items;
+    const q = normalizeFoodQuery(search);
+    return items.filter((f) => {
+      const hay = normalizeFoodQuery(`${f.name || ''} ${f.category || ''}`);
+      return hay.includes(q);
+    });
   } catch (err) {
     const cachedRaw = await AsyncStorage.getItem('cache_batasku_foods');
     if (cachedRaw) {
       const cachedItems = JSON.parse(cachedRaw);
-      if (!search) return cachedItems;
-      const q = search.toLowerCase();
-      return cachedItems.filter(
-        (f) =>
-          (f.name || '').toLowerCase().includes(q) ||
-          (f.category || '').toLowerCase().includes(q)
+      if (!search.trim()) return cachedItems;
+      const q = normalizeFoodQuery(search);
+      return cachedItems.filter((f) =>
+        normalizeFoodQuery(`${f.name || ''} ${f.category || ''}`).includes(q)
       );
     }
     throw err;
   }
 }
 
-// ---- 4. INTAKES (Catat & Ringkasan Asupan BatasKu) ----
+// ---- 4. INTAKES (Catat, Gabung Duplikat Otomatis, & Ringkasan Asupan BatasKu) ----
 export async function getTodayIntakes(userId) {
   const today = new Date().toISOString().slice(0, 10);
   const filter = encodeURIComponent(`user='${userId}' && consumed_date~'${today}'`);
-  const data = await request(`/intakes?filter=${filter}`, { auth: true });
-  return data.items || [];
+  const data = await request(`/intakes?filter=${filter}&perPage=100`, { auth: true });
+  const rawItems = data.items || [];
+
+  // Konsolidasi otomatis jika ada item makanan yang sama tercatat lebih dari sekali di hari yang sama
+  const byName = new Map();
+  const duplicatesToMerge = [];
+
+  for (const item of rawItems) {
+    const key = String(item.food_name || '').trim().toLowerCase();
+    if (!key) continue;
+    if (!byName.has(key)) {
+      byName.set(key, { ...item, portion: Number(item.portion || 1), _dupIds: [] });
+    } else {
+      const primary = byName.get(key);
+      primary.portion = Number((primary.portion + Number(item.portion || 1)).toFixed(2));
+      primary._dupIds.push(item.id);
+      duplicatesToMerge.push(primary);
+    }
+  }
+
+  // Sinkronkan penggabungan ke database PocketBase agar tidak tersisa baris ganda
+  if (duplicatesToMerge.length > 0) {
+    const uniquePrimaries = [...new Set(duplicatesToMerge)];
+    await Promise.all(
+      uniquePrimaries.map(async (primary) => {
+        try {
+          await request(`/intakes/${primary.id}`, {
+            method: 'PATCH',
+            auth: true,
+            body: { portion: primary.portion },
+          });
+          await Promise.all(
+            primary._dupIds.map((dupId) =>
+              request(`/intakes/${dupId}`, { method: 'DELETE', auth: true }).catch(() => null)
+            )
+          );
+          primary._dupIds = [];
+        } catch (_) {
+          // Abaikan jika gagal sinkronisasi latar belakang, tampilan tetap tergabung
+        }
+      })
+    );
+  }
+
+  return Array.from(byName.values());
 }
 
 export async function logIntake(userId, foodItem, portion = 1) {
   const today = new Date().toISOString().slice(0, 10);
+  const targetName = String(foodItem.name || foodItem.food_name || '').trim();
+  const addedPortion = Number(portion);
+
+  // Cek apakah makanan yang sama sudah tercatat hari ini -> akumulasi porsinya dalam 1 baris
+  const existingToday = await getTodayIntakes(userId).catch(() => []);
+  const match = existingToday.find(
+    (item) => String(item.food_name || '').trim().toLowerCase() === targetName.toLowerCase()
+  );
+
+  if (match) {
+    const combinedPortion = Number((Number(match.portion || 1) + addedPortion).toFixed(2));
+    const updated = await request(`/intakes/${match.id}`, {
+      method: 'PATCH',
+      auth: true,
+      body: {
+        portion: combinedPortion,
+        sugar: Number(foodItem.sugar ?? match.sugar ?? 0),
+        salt: Number(foodItem.salt ?? match.salt ?? 0),
+        fat: Number(foodItem.fat ?? match.fat ?? 0),
+        caffeine: Number(foodItem.caffeine ?? match.caffeine ?? 0),
+        alcohol: Number(foodItem.alcohol ?? match.alcohol ?? 0),
+      },
+    });
+    return {
+      ...updated,
+      _merged: true,
+      _addedPortion: addedPortion,
+      _totalPortion: combinedPortion,
+    };
+  }
+
   return request('/intakes', {
     method: 'POST',
     auth: true,
     body: {
       user: userId,
-      food_name: foodItem.name || foodItem.food_name,
-      portion: Number(portion),
+      food_name: targetName,
+      portion: addedPortion,
       sugar: Number(foodItem.sugar || 0),
       salt: Number(foodItem.salt || 0),
       fat: Number(foodItem.fat || 0),
@@ -264,6 +404,18 @@ export async function logIntake(userId, foodItem, portion = 1) {
       alcohol: Number(foodItem.alcohol || 0),
       consumed_date: today,
     },
+  });
+}
+
+export async function updateIntakePortion(intakeId, nextPortion) {
+  const cleanPortion = Number(Number(nextPortion).toFixed(2));
+  if (cleanPortion <= 0) {
+    return deleteIntake(intakeId);
+  }
+  return request(`/intakes/${intakeId}`, {
+    method: 'PATCH',
+    auth: true,
+    body: { portion: cleanPortion },
   });
 }
 

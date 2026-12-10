@@ -128,3 +128,29 @@ test('13. resolvePartnerData memilih cache terlebih dahulu lalu fallback saat AP
   assert.equal(resolvePartnerData({ liveItems: null, cachedItems: cached, snapshotItems: snap }).source, 'cache');
   assert.equal(resolvePartnerData({ liveItems: null, cachedItems: [], snapshotItems: snap }).source, 'fallback');
 });
+
+function consolidateIntakesByName(rawItems) {
+  const byName = new Map();
+  for (const item of rawItems) {
+    const key = String(item.food_name || '').trim().toLowerCase();
+    if (!key) continue;
+    if (!byName.has(key)) {
+      byName.set(key, { ...item, portion: Number(item.portion || 1) });
+    } else {
+      const existing = byName.get(key);
+      existing.portion = Number((existing.portion + Number(item.portion || 1)).toFixed(2));
+    }
+  }
+  return Array.from(byName.values());
+}
+
+test('14. consolidateIntakesByName menggabungkan entri makanan duplikat di hari yang sama menjadi akumulasi porsi', () => {
+  const merged = consolidateIntakesByName([
+    { id: '1', food_name: 'Nasi Briyani Kampung Melayu', portion: 1, sugar: 4, fat: 22 },
+    { id: '2', food_name: 'Nasi Goreng', portion: 1, sugar: 3, fat: 18 },
+    { id: '3', food_name: 'Nasi Briyani Kampung Melayu', portion: 2, sugar: 4, fat: 22 },
+  ]);
+  assert.equal(merged.length, 2);
+  assert.equal(merged[0].food_name, 'Nasi Briyani Kampung Melayu');
+  assert.equal(merged[0].portion, 3);
+});
