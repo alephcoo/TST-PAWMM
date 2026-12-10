@@ -6,7 +6,10 @@ services:
     build: ./core-service
     restart: unless-stopped
     mem_limit: 256m
-    cpus: 0.5
+    cpus: 0.50
+    environment:
+      - PARTNER_KEY_GHOSTING=${PARTNER_KEY_GHOSTING:-}
+      - PARTNER_KEY_PACE=${PARTNER_KEY_PACE:-}
     volumes:
       - pb_data:/pb_data
     ports:
@@ -16,6 +19,7 @@ services:
     image: nginx:1.28-alpine
     restart: unless-stopped
     mem_limit: 64m
+    cpus: 0.25
     ports:
       - "8080:80"
     volumes:
@@ -26,6 +30,8 @@ services:
   tunnel:
     image: cloudflare/cloudflared:latest
     restart: unless-stopped
+    mem_limit: 128m
+    cpus: 0.25
     command: tunnel --no-autoupdate run --token ${TUNNEL_TOKEN}
     depends_on:
       - gateway

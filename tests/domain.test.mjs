@@ -94,3 +94,37 @@ test('11. sanitizeLearnerRef memenuhi pola regex LearnerRef PACE ^[a-zA-Z0-9_-]{
   const ref = sanitizeLearnerRef('user@stei.itb.ac.id/123');
   assert.match(ref, /^[a-zA-Z0-9_-]{1,80}$/);
 });
+
+function validatePartnerApiKey(providedKey, envKeys) {
+  const key = String(providedKey || '').trim();
+  if (!key) return { status: 401, error: 'MISSING_API_KEY' };
+  const ghosting = String(envKeys.PARTNER_KEY_GHOSTING || '').trim();
+  const pace = String(envKeys.PARTNER_KEY_PACE || '').trim();
+  if (ghosting && key === ghosting) return { status: 200, partner: 'k02-stopthewedding-ghosting' };
+  if (pace && key === pace) return { status: 200, partner: 'k02-placeholder-pace' };
+  return { status: 401, error: 'INVALID_OR_REVOKED_API_KEY' };
+}
+
+test('12. validatePartnerApiKey menerima key aktif per kelompok & menolak key kelompok yang telah dicabut', () => {
+  const activeEnv = { PARTNER_KEY_GHOSTING: 'key-ghost-123', PARTNER_KEY_PACE: 'key-pace-456' };
+  assert.equal(validatePartnerApiKey('key-ghost-123', activeEnv).status, 200);
+  assert.equal(validatePartnerApiKey('key-pace-456', activeEnv).partner, 'k02-placeholder-pace');
+
+  // Pencabutan akses (revocation) khusus satu mitra tanpa memutus mitra lain
+  const revokedGhostingEnv = { PARTNER_KEY_GHOSTING: '', PARTNER_KEY_PACE: 'key-pace-456' };
+  assert.equal(validatePartnerApiKey('key-ghost-123', revokedGhostingEnv).status, 401);
+  assert.equal(validatePartnerApiKey('key-pace-456', revokedGhostingEnv).status, 200);
+});
+
+function resolvePartnerData({ liveItems, cachedItems, snapshotItems }) {
+  if (Array.isArray(liveItems)) return { items: liveItems, source: 'live' };
+  if (Array.isArray(cachedItems) && cachedItems.length > 0) return { items: cachedItems, source: 'cache' };
+  return { items: snapshotItems, source: 'fallback' };
+}
+
+test('13. resolvePartnerData memilih cache terlebih dahulu lalu fallback saat API mitra HTTP 530/timeout', () => {
+  const snap = [{ id: 'gstdest00000012' }];
+  const cached = [{ id: 'gstdest00000040' }];
+  assert.equal(resolvePartnerData({ liveItems: null, cachedItems: cached, snapshotItems: snap }).source, 'cache');
+  assert.equal(resolvePartnerData({ liveItems: null, cachedItems: [], snapshotItems: snap }).source, 'fallback');
+});

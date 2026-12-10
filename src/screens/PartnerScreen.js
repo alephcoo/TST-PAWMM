@@ -23,10 +23,14 @@ import {
 
 export default function PartnerScreen({ navigation, user }) {
   const [destinations, setDestinations] = useState([]);
+  const [ghostingSource, setGhostingSource] = useState('live');
+  const [ghostingWarning, setGhostingWarning] = useState('');
   const [ghostingError, setGhostingError] = useState('');
   const [ghostingUrlInput, setGhostingUrlInput] = useState('');
 
   const [paceMaterials, setPaceMaterials] = useState([]);
+  const [paceSource, setPaceSource] = useState('live');
+  const [paceWarning, setPaceWarning] = useState('');
   const [paceError, setPaceError] = useState('');
   const [paceUrlInput, setPaceUrlInput] = useState('');
   const [paceKeyInput, setPaceKeyInput] = useState('');
@@ -43,7 +47,9 @@ export default function PartnerScreen({ navigation, user }) {
   const loadAll = async () => {
     setLoading(true);
     setGhostingError('');
+    setGhostingWarning('');
     setPaceError('');
+    setPaceWarning('');
 
     const [gUrl, paceCfg] = await Promise.all([
       getSavedGhostingUrl(),
@@ -54,18 +60,26 @@ export default function PartnerScreen({ navigation, user }) {
     setPaceKeyInput(paceCfg.paceApiKey);
 
     try {
-      const dests = await getGhostingCulinaryDestinations(gUrl);
-      setDestinations(dests);
+      const gRes = await getGhostingCulinaryDestinations(gUrl);
+      setDestinations(gRes.items || []);
+      setGhostingSource(gRes.source || 'live');
+      setGhostingWarning(gRes.warning || '');
     } catch (err) {
       setGhostingError(err.message);
     }
 
     try {
       const paceData = await getPaceFoodLearning(paceCfg.paceUrl);
-      setPaceMaterials(paceData.materials);
-      if (paceCfg.paceApiKey && user?.id) {
-        const prog = await getPacePartnerProgress(user.id);
-        setPaceProgress(prog);
+      setPaceMaterials(paceData.materials || []);
+      setPaceSource(paceData.source || 'live');
+      setPaceWarning(paceData.warning || '');
+      if (paceCfg.paceApiKey && user?.id && paceData.source === 'live') {
+        try {
+          const prog = await getPacePartnerProgress(user.id);
+          setPaceProgress(prog);
+        } catch (_) {
+          setPaceProgress(null);
+        }
       } else {
         setPaceProgress(null);
       }
@@ -197,8 +211,16 @@ export default function PartnerScreen({ navigation, user }) {
       {/* --- SEKSI 1: GHOSTING --- */}
       <View style={styles.sectionHeader}>
         <Text style={styles.sectionTitle}>1. Destinasi Kuliner (GHOSTING)</Text>
-        <Text style={styles.sourceTag}>Tourism & Culture</Text>
+        <Text style={styles.sourceTag}>
+          {ghostingSource === 'live' ? 'LIVE API' : ghostingSource === 'cache' ? 'CACHE LOKAL' : 'FALLBACK'}
+        </Text>
       </View>
+
+      {ghostingWarning ? (
+        <View style={styles.warnBox}>
+          <Text style={styles.warnText}>{ghostingWarning}</Text>
+        </View>
+      ) : null}
 
       {ghostingError ? (
         <View style={styles.errorBox}>
@@ -233,8 +255,16 @@ export default function PartnerScreen({ navigation, user }) {
       {/* --- SEKSI 2: PACE --- */}
       <View style={[styles.sectionHeader, { marginTop: 20 }]}>
         <Text style={styles.sectionTitle}>2. Edukasi & Kuis Gizi (PACE)</Text>
-        <Text style={styles.sourceTag}>food-vocabulary</Text>
+        <Text style={styles.sourceTag}>
+          {paceSource === 'live' ? 'LIVE · food-vocabulary' : `${paceSource.toUpperCase()} · food-vocabulary`}
+        </Text>
       </View>
+
+      {paceWarning ? (
+        <View style={styles.warnBox}>
+          <Text style={styles.warnText}>{paceWarning}</Text>
+        </View>
+      ) : null}
 
       {paceError ? (
         <View style={styles.warnBox}>

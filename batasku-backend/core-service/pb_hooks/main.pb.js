@@ -141,3 +141,118 @@ routerAdd("GET", "/api/batasku/summary", (e) => {
         disclaimer: "Informasi ini bersifat umum dan tidak menggantikan saran medis dokter.",
     });
 });
+
+// 3. Endpoint khusus mitra dengan X-API-Key per kelompok (dapat dicabut lewat .env):
+//    GET /api/partner/foods & GET /api/partner/foods/{id}
+routerAdd("GET", "/api/partner/foods", (e) => {
+    const ghostingKey = ($os.getenv("PARTNER_KEY_GHOSTING") || "").trim();
+    const paceKey = ($os.getenv("PARTNER_KEY_PACE") || "").trim();
+    const info = e.requestInfo();
+    const rawHeader = (e.request && e.request.header ? e.request.header.get("X-API-Key") : "")
+        || (info && info.headers ? info.headers["x_api_key"] : "")
+        || "";
+    const providedKey = String(rawHeader).trim();
+
+    if (!providedKey) {
+        return e.json(401, {
+            error: "MISSING_API_KEY",
+            message: "Header X-API-Key diperlukan untuk mengakses endpoint mitra.",
+        });
+    }
+
+    let partner = "";
+    if (ghostingKey && providedKey === ghostingKey) {
+        partner = "k02-stopthewedding-ghosting";
+    } else if (paceKey && providedKey === paceKey) {
+        partner = "k02-placeholder-pace";
+    } else {
+        return e.json(401, {
+            error: "INVALID_OR_REVOKED_API_KEY",
+            message: "X-API-Key mitra tidak valid atau akses telah dicabut.",
+        });
+    }
+
+    const search = String((info && info.query ? info.query["search"] : "") || "").trim();
+    const records = search
+        ? $app.findRecordsByFilter(
+            "foods",
+            "name ~ {:q} || category ~ {:q}",
+            "name",
+            100,
+            0,
+            { q: search }
+        )
+        : $app.findRecordsByFilter("foods", "", "name", 100, 0);
+
+    const items = records.map((r) => ({
+        id: r.id,
+        name: r.getString("name"),
+        category: r.getString("category"),
+        portion_label: r.getString("portion_label"),
+        sugar: r.getFloat("sugar"),
+        salt: r.getFloat("salt"),
+        fat: r.getFloat("fat"),
+        caffeine: r.getFloat("caffeine"),
+        alcohol: r.getFloat("alcohol"),
+        is_verified: r.getBool("is_verified"),
+    }));
+
+    return e.json(200, {
+        partner: partner,
+        totalItems: items.length,
+        items: items,
+    });
+});
+
+routerAdd("GET", "/api/partner/foods/{id}", (e) => {
+    const ghostingKey = ($os.getenv("PARTNER_KEY_GHOSTING") || "").trim();
+    const paceKey = ($os.getenv("PARTNER_KEY_PACE") || "").trim();
+    const info = e.requestInfo();
+    const rawHeader = (e.request && e.request.header ? e.request.header.get("X-API-Key") : "")
+        || (info && info.headers ? info.headers["x_api_key"] : "")
+        || "";
+    const providedKey = String(rawHeader).trim();
+
+    if (!providedKey) {
+        return e.json(401, {
+            error: "MISSING_API_KEY",
+            message: "Header X-API-Key diperlukan untuk mengakses endpoint mitra.",
+        });
+    }
+
+    let partner = "";
+    if (ghostingKey && providedKey === ghostingKey) {
+        partner = "k02-stopthewedding-ghosting";
+    } else if (paceKey && providedKey === paceKey) {
+        partner = "k02-placeholder-pace";
+    } else {
+        return e.json(401, {
+            error: "INVALID_OR_REVOKED_API_KEY",
+            message: "X-API-Key mitra tidak valid atau akses telah dicabut.",
+        });
+    }
+
+    const foodId = e.request.pathValue("id");
+    let r;
+    try {
+        r = $app.findRecordById("foods", foodId);
+    } catch (_) {
+        return e.json(404, { error: "NOT_FOUND", message: "Makanan tidak ditemukan." });
+    }
+
+    return e.json(200, {
+        partner: partner,
+        item: {
+            id: r.id,
+            name: r.getString("name"),
+            category: r.getString("category"),
+            portion_label: r.getString("portion_label"),
+            sugar: r.getFloat("sugar"),
+            salt: r.getFloat("salt"),
+            fat: r.getFloat("fat"),
+            caffeine: r.getFloat("caffeine"),
+            alcohol: r.getFloat("alcohol"),
+            is_verified: r.getBool("is_verified"),
+        },
+    });
+});

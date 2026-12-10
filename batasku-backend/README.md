@@ -14,31 +14,34 @@ Klien (app / tim lain)
    -> core-service (PocketBase, port 8090) : data + hook /api/batasku/*
 ```
 
-Tiga container (lihat `docker-compose.yml`), masing-masing dengan batas memori dan CPU:
-- `core-service` (256 MB, 0.5 CPU): PocketBase, koleksi `users`, `profiles`, `daily_limits`, `foods`, `intakes`.
-- `gateway` (64 MB): Nginx, routing.
-- `tunnel`: cloudflared, mengekspos gateway tanpa membuka port.
+Tiga container (lihat `docker-compose.yml`), masing-masing dengan batas memori, CPU, dan `restart: unless-stopped`:
+- `core-service` (256 MB, 0.50 CPU): PocketBase, koleksi `users`, `profiles`, `daily_limits`, `foods`, `intakes`, serta hook JS (`/api/batasku/summary`, `/api/partner/foods`).
+- `gateway` (64 MB, 0.25 CPU): Nginx reverse proxy + rate limiting (`15 req/s`, burst `30`, mengembalikan JSON `HTTP 429` saat melampaui batas).
+- `tunnel` (128 MB, 0.25 CPU): `cloudflared`, mengekspos gateway ke domain HTTPS publik tanpa membuka port masuk di jaringan lokal.
 
 ## Cara mendapat akses
 
 | Kebutuhan | Cara |
 |---|---|
-| Katalog makanan (`/api/foods`) | Publik, tanpa autentikasi. Cukup panggil endpoint-nya. |
-| Data pengguna (profil, asupan, summary) | Login dulu, lalu kirim header `Authorization: <token>`. |
+| Katalog makanan publik (`/api/foods`) | Publik, tanpa autentikasi (kompatibel untuk aplikasi mobile & pembaca umum). |
+| Katalog makanan terautentikasi mitra (`/api/partner/foods`) | Kirim header `X-API-Key: <key_kelompok>`. Setiap kelompok mitra (`PARTNER_KEY_GHOSTING`, `PARTNER_KEY_PACE`) memiliki key terpisah di `.env` yang dapat dicabut sewaktu-waktu tanpa mengganggu kelompok lain. |
+| Data pengguna (profil, asupan, summary) | Login JWT pengguna, lalu kirim header `Authorization: Bearer <token>`. |
 
 ## Endpoint
 
 | Method | Path | Auth | Keterangan |
 |---|---|---|---|
 | GET | `/api/health` | - | Cek layanan hidup |
-| GET | `/api/foods` | - | Daftar makanan dan kandungan zat |
+| GET | `/api/foods` | - | Daftar makanan dan kandungan zat (publik) |
 | GET | `/api/foods/{id}` | - | Detail satu makanan |
+| GET | `/api/partner/foods` | `X-API-Key` | Katalog makanan khusus mitra (per-kelompok, dapat dicabut, `401` jika tidak valid) |
+| GET | `/api/partner/foods/{id}` | `X-API-Key` | Detail satu makanan khusus mitra (`X-API-Key`) |
 | POST | `/api/auth/records` | - | Registrasi pengguna |
-| POST | `/api/auth/auth-with-password` | - | Login, mengembalikan `token` |
-| GET/POST/PATCH | `/api/profiles`, `/api/profiles/{id}` | Token | Profil kesehatan pengguna |
-| GET | `/api/limits` | Token | Batas harian hasil hitung |
-| GET/POST/PATCH/DELETE | `/api/intakes`, `/api/intakes/{id}` | Token | Catatan asupan pengguna |
-| GET | `/api/batasku/summary` | Token | Total asupan hari ini, sisa jatah, peringatan |
+| POST | `/api/auth/auth-with-password` | - | Login, mengembalikan JWT `token` |
+| GET/POST/PATCH | `/api/profiles`, `/api/profiles/{id}` | Bearer JWT | Profil kesehatan pengguna |
+| GET | `/api/limits` | Bearer JWT | Batas harian hasil hitung otomatis |
+| GET/POST/PATCH/DELETE | `/api/intakes`, `/api/intakes/{id}` | Bearer JWT | Catatan asupan pengguna |
+| GET | `/api/batasku/summary` | Bearer JWT | Total asupan hari ini, sisa jatah, peringatan |
 
 Query PocketBase standar (`?page=1&perPage=20&filter=category="Minuman"&sort=name`) berlaku untuk endpoint daftar.
 

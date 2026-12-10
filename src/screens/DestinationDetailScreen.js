@@ -61,7 +61,14 @@ export default function DestinationDetailScreen({ route, navigation }) {
 
   return (
     <ScrollView style={styles.container}>
-      <Text style={styles.eyebrow}>{detail.region?.toUpperCase()} · DATA MITRA GHOSTING</Text>
+      {detail._warning ? (
+        <View style={styles.warnBox}>
+          <Text style={styles.warnText}>{detail._warning}</Text>
+        </View>
+      ) : null}
+      <Text style={styles.eyebrow}>
+        {detail.region?.toUpperCase()} · DATA MITRA GHOSTING ({(detail._source || 'live').toUpperCase()})
+      </Text>
       <Text style={styles.title}>{detail.name}</Text>
       <Text style={styles.desc}>{detail.description}</Text>
 
@@ -124,4 +131,6 @@ const styles = StyleSheet.create({
   ctaText: { color: '#FFF', fontWeight: 'bold' },
   muted: { color: '#64748B', marginTop: 10 },
   errorText: { color: '#DC2626', textAlign: 'center' },
+  warnBox: { backgroundColor: '#FEF3C7', padding: 12, borderRadius: 10, marginBottom: 12, borderWidth: 1, borderColor: '#FDE68A' },
+  warnText: { color: '#92400E', fontSize: 12, lineHeight: 18 },
 });
