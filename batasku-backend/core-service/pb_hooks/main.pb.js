@@ -99,7 +99,7 @@ routerAdd("GET", "/api/batasku/summary", (e) => {
     const intakes = $app.findRecordsByFilter(
         "intakes",
         "user = {:userId} && consumed_date ~ {:date}",
-        "-created",
+        "",
         100,
         0,
         { userId: userId, date: todayPrefix }
