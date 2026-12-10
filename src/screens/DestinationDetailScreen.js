@@ -6,6 +6,7 @@ export default function DestinationDetailScreen({ route, navigation }) {
   const { destinationId } = route.params || {};
   const [detail, setDetail] = useState(null);
   const [relatedFoods, setRelatedFoods] = useState([]);
+  const [filterHint, setFilterHint] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
 
@@ -18,19 +19,20 @@ export default function DestinationDetailScreen({ route, navigation }) {
         ]);
         setDetail(destData);
 
-        const regionKey = (destData?.region || '').toLowerCase();
+        const regionKey = (destData?.region || '').trim();
         const nameWords = (destData?.name || '')
-          .toLowerCase()
           .split(/\s+/)
-          .filter((w) => w.length > 4);
+          .filter((w) => w.length > 4 && w.toLowerCase() !== 'kampung' && w.toLowerCase() !== 'wisata');
 
         const matched = allFoods.filter((f) => {
           const hay = `${f.name || ''} ${f.category || ''}`.toLowerCase();
           return (
-            (regionKey && hay.includes(regionKey)) ||
-            nameWords.some((w) => hay.includes(w))
+            (regionKey && hay.includes(regionKey.toLowerCase())) ||
+            nameWords.some((w) => hay.includes(w.toLowerCase()))
           );
         });
+
+        setFilterHint(nameWords[0] || regionKey || '');
         setRelatedFoods(matched.length > 0 ? matched : allFoods.slice(0, 3));
       } catch (err) {
         setError(err.message);
@@ -70,19 +72,34 @@ export default function DestinationDetailScreen({ route, navigation }) {
 
       <Text style={styles.sectionTitle}>Acuan Gizi di Katalog BatasKu</Text>
       {relatedFoods.map((food) => (
-        <View key={food.id} style={styles.foodItem}>
+        <TouchableOpacity
+          key={food.id}
+          style={styles.foodItem}
+          onPress={() =>
+            navigation.navigate('MainTabs', {
+              screen: 'Catat',
+              params: { prefillSearch: food.name },
+            })
+          }
+        >
           <Text style={styles.foodName}>
             {food.name} ({food.portion_label || '1 porsi'})
           </Text>
           <Text style={styles.foodMeta}>
             Gula: {food.sugar || 0}g · Garam: {food.salt || 0}g · Lemak: {food.fat || 0}g · Kafein: {food.caffeine || 0}mg
           </Text>
-        </View>
+          <Text style={styles.tapHint}>Ketuk untuk catat menu ini →</Text>
+        </TouchableOpacity>
       ))}
 
       <TouchableOpacity
         style={styles.ctaBtn}
-        onPress={() => navigation.navigate('MainTabs', { screen: 'Catat' })}
+        onPress={() =>
+          navigation.navigate('MainTabs', {
+            screen: 'Catat',
+            params: { prefillSearch: filterHint },
+          })
+        }
       >
         <Text style={styles.ctaText}>Catat Konsumsi Kuliner Ini di BatasKu</Text>
       </TouchableOpacity>
@@ -102,6 +119,7 @@ const styles = StyleSheet.create({
   foodItem: { backgroundColor: '#FFF', padding: 12, borderRadius: 10, marginBottom: 8, borderWidth: 1, borderColor: '#E2E8F0' },
   foodName: { fontWeight: 'bold', color: '#1E293B', fontSize: 14 },
   foodMeta: { fontSize: 12, color: '#64748B', marginTop: 3 },
+  tapHint: { fontSize: 11, color: '#0F766E', fontWeight: '600', marginTop: 4 },
   ctaBtn: { backgroundColor: '#0F766E', padding: 14, borderRadius: 10, alignItems: 'center', marginTop: 10, marginBottom: 32 },
   ctaText: { color: '#FFF', fontWeight: 'bold' },
   muted: { color: '#64748B', marginTop: 10 },

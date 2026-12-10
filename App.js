@@ -18,14 +18,16 @@ function MainTabs({ user, onLogout }) {
   return (
     <Tab.Navigator screenOptions={{ headerShown: false, tabBarActiveTintColor: '#0F766E' }}>
       <Tab.Screen name="Beranda">
-        {() => <HomeScreen user={user} />}
+        {(props) => <HomeScreen {...props} user={user} />}
       </Tab.Screen>
       <Tab.Screen name="Catat">
-        {() => <IntakeScreen user={user} />}
+        {(props) => <IntakeScreen {...props} user={user} />}
       </Tab.Screen>
-      <Tab.Screen name="Mitra" component={PartnerScreen} />
+      <Tab.Screen name="Mitra">
+        {(props) => <PartnerScreen {...props} user={user} />}
+      </Tab.Screen>
       <Tab.Screen name="Profil">
-        {() => <ProfileScreen user={user} onLogout={onLogout} />}
+        {(props) => <ProfileScreen {...props} user={user} onLogout={onLogout} />}
       </Tab.Screen>
     </Tab.Navigator>
   );

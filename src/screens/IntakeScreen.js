@@ -2,9 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { View, Text, TextInput, FlatList, TouchableOpacity, Alert, StyleSheet } from 'react-native';
 import { getFoods, logIntake } from '../services/ApiService';
 
-export default function IntakeScreen({ user, initialSearch = '' }) {
+export default function IntakeScreen({ user, route, initialSearch = '' }) {
+  const routeQuery = route?.params?.prefillSearch ?? initialSearch;
   const [foods, setFoods] = useState([]);
-  const [search, setSearch] = useState(initialSearch);
+  const [search, setSearch] = useState(routeQuery);
   const [selectedFood, setSelectedFood] = useState(null);
   const [portion, setPortion] = useState('1');
   const [submitting, setSubmitting] = useState(false);
@@ -19,9 +20,10 @@ export default function IntakeScreen({ user, initialSearch = '' }) {
   };
 
   useEffect(() => {
-    setSearch(initialSearch);
-    fetchFoods(initialSearch);
-  }, [initialSearch]);
+    const nextQ = route?.params?.prefillSearch ?? initialSearch;
+    setSearch(nextQ);
+    fetchFoods(nextQ);
+  }, [route?.params?.prefillSearch, initialSearch]);
 
   const handleSearch = (text) => {
     setSearch(text);
@@ -56,12 +58,19 @@ export default function IntakeScreen({ user, initialSearch = '' }) {
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Catat Asupan</Text>
-      <TextInput
-        style={styles.searchInput}
-        placeholder="Cari makanan/minuman (mis. Nasi Goreng, Kopi)..."
-        value={search}
-        onChangeText={handleSearch}
-      />
+      <View style={styles.searchRow}>
+        <TextInput
+          style={styles.searchInput}
+          placeholder="Cari makanan/kuliner daerah (mis. Purbayan, Kopi)..."
+          value={search}
+          onChangeText={handleSearch}
+        />
+        {search ? (
+          <TouchableOpacity style={styles.clearBtn} onPress={() => handleSearch('')}>
+            <Text style={styles.clearBtnText}>Reset</Text>
+          </TouchableOpacity>
+        ) : null}
+      </View>
 
       <FlatList
         data={foods}
@@ -114,7 +123,10 @@ export default function IntakeScreen({ user, initialSearch = '' }) {
 const styles = StyleSheet.create({
   container: { flex: 1, padding: 18, backgroundColor: '#F8FAFC' },
   title: { fontSize: 22, fontWeight: 'bold', color: '#0F172A', marginTop: 10, marginBottom: 12 },
-  searchInput: { backgroundColor: '#FFF', borderWidth: 1, borderColor: '#CBD5E1', borderRadius: 10, padding: 12, marginBottom: 12 },
+  searchRow: { flexDirection: 'row', gap: 8, marginBottom: 12 },
+  searchInput: { flex: 1, backgroundColor: '#FFF', borderWidth: 1, borderColor: '#CBD5E1', borderRadius: 10, padding: 12 },
+  clearBtn: { backgroundColor: '#E2E8F0', justifyContent: 'center', paddingHorizontal: 14, borderRadius: 10 },
+  clearBtnText: { color: '#334155', fontWeight: '600', fontSize: 12 },
   emptyText: { textAlign: 'center', color: '#64748B', marginTop: 24 },
   foodCard: { backgroundColor: '#FFF', padding: 14, borderRadius: 10, marginBottom: 8, borderWidth: 1, borderColor: '#E2E8F0' },
   foodCardActive: { borderColor: '#0F766E', backgroundColor: '#F0FDFA' },

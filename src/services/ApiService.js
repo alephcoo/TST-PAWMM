@@ -4,18 +4,21 @@ const DEFAULT_BATASKU_URL = 'https://apaaja.stei.fun/api';
 const DEFAULT_GHOSTING_URL = 'https://stw.stei.site/api';
 const DEFAULT_PACE_URL = 'https://placeholder.stei.site/api';
 
-function normalizeApiBase(rawUrl, fallback) {
+export function normalizeApiBase(rawUrl, fallback) {
   const base = (rawUrl && rawUrl.trim() ? rawUrl.trim() : fallback).replace(/\/+$/, '');
   return base.endsWith('/api') ? base : `${base}/api`;
+}
+
+export function sanitizeLearnerRef(rawId) {
+  const cleaned = String(rawId || 'batasku-user')
+    .replace(/[^a-zA-Z0-9_-]/g, '-')
+    .slice(0, 80);
+  return cleaned || 'batasku-user';
 }
 
 export const BATASKU_BASE_URL = normalizeApiBase(
   process.env.EXPO_PUBLIC_API_URL,
   DEFAULT_BATASKU_URL
-);
-export const GHOSTING_BASE_URL = normalizeApiBase(
-  process.env.EXPO_PUBLIC_GHOSTING_API_URL,
-  DEFAULT_GHOSTING_URL
 );
 
 async function fetchJsonWithTimeout(url, options = {}, timeoutMs = 12000) {
@@ -32,9 +35,14 @@ async function fetchJsonWithTimeout(url, options = {}, timeoutMs = 12000) {
       throw new Error(`Respons bukan JSON dari server (HTTP ${res.status}).`);
     }
     if (!res.ok) {
+      const detailMsg = Array.isArray(data?.detail)
+        ? data.detail.map((d) => d.msg).join(', ')
+        : typeof data?.detail === 'object' && data?.detail?.message
+          ? data.detail.message
+          : data?.detail;
       const field = data?.data ? Object.values(data.data)[0] : null;
       throw new Error(
-        field?.message || data?.message || data?.detail || `Permintaan gagal (HTTP ${res.status})`
+        field?.message || data?.message || detailMsg || `Permintaan gagal (HTTP ${res.status})`
       );
     }
     return data;
@@ -125,7 +133,7 @@ export async function getDailySummary() {
 // ---- 3. FOODS (Katalog Makanan BatasKu) ----
 export async function getFoods(search = '') {
   const query = search
-    ? `?filter=${encodeURIComponent(`name~'${search.replace(/'/g, '')}'`)}&perPage=50`
+    ? `?filter=${encodeURIComponent(`(name~'${search.replace(/'/g, '')}' || category~'${search.replace(/'/g, '')}')`)}&perPage=50`
     : '?perPage=50&sort=name';
   const data = await request(`/foods${query}`);
   return data.items || [];
@@ -166,9 +174,26 @@ export async function deleteIntake(intakeId) {
 }
 
 // ---- 5. INTEGRASI MITRA 1: GHOSTING (Destinasi Wisata & Kuliner) ----
-export async function getGhostingCulinaryDestinations() {
+export async function getSavedGhostingUrl() {
+  const saved = await AsyncStorage.getItem('ghosting_api_url');
+  return normalizeApiBase(
+    saved || process.env.EXPO_PUBLIC_GHOSTING_API_URL,
+    DEFAULT_GHOSTING_URL
+  );
+}
+
+export async function saveGhostingUrl(url) {
+  const normalized = normalizeApiBase(url, DEFAULT_GHOSTING_URL);
+  await AsyncStorage.setItem('ghosting_api_url', normalized);
+  return normalized;
+}
+
+export async function getGhostingCulinaryDestinations(overrideBaseUrl = null) {
+  const baseUrl = overrideBaseUrl
+    ? normalizeApiBase(overrideBaseUrl, DEFAULT_GHOSTING_URL)
+    : await getSavedGhostingUrl();
   const data = await fetchJsonWithTimeout(
-    `${GHOSTING_BASE_URL}/ghosting/destinations?dataset=real&perPage=100`
+    `${baseUrl}/ghosting/destinations?dataset=real&perPage=100`
   );
   const items = Array.isArray(data?.items) ? data.items : [];
   return items.filter(
@@ -177,31 +202,43 @@ export async function getGhostingCulinaryDestinations() {
 }
 
 export async function getGhostingDestinationDetail(destinationId) {
+  const baseUrl = await getSavedGhostingUrl();
   return fetchJsonWithTimeout(
-    `${GHOSTING_BASE_URL}/ghosting/destinations/${encodeURIComponent(destinationId)}`
+    `${baseUrl}/ghosting/destinations/${encodeURIComponent(destinationId)}`
   );
 }
 
-// ---- 6. INTEGRASI MITRA 2: PACE (Edukasi & Kosakata Makanan) ----
-export async function getSavedPaceUrl() {
-  const saved = await AsyncStorage.getItem('pace_api_url');
-  return normalizeApiBase(saved || process.env.EXPO_PUBLIC_PACE_API_URL, DEFAULT_PACE_URL);
+// ---- 6. INTEGRASI MITRA 2: PACE (Materi & Kuis Interaktif food-vocabulary) ----
+export async function getSavedPaceConfig() {
+  const [savedUrl, savedKey] = await Promise.all([
+    AsyncStorage.getItem('pace_api_url'),
+    AsyncStorage.getItem('pace_api_key'),
+  ]);
+  return {
+    paceUrl: normalizeApiBase(savedUrl || process.env.EXPO_PUBLIC_PACE_API_URL, DEFAULT_PACE_URL),
+    paceApiKey: (savedKey || process.env.EXPO_PUBLIC_PACE_API_KEY || '').trim(),
+  };
 }
 
-export async function savePaceUrl(url) {
+export async function savePaceConfig(url, apiKey = '') {
   const normalized = normalizeApiBase(url, DEFAULT_PACE_URL);
-  await AsyncStorage.setItem('pace_api_url', normalized);
-  return normalized;
+  const cleanKey = String(apiKey || '').trim();
+  await Promise.all([
+    AsyncStorage.setItem('pace_api_url', normalized),
+    AsyncStorage.setItem('pace_api_key', cleanKey),
+  ]);
+  return { paceUrl: normalized, paceApiKey: cleanKey };
 }
 
 export async function getPaceFoodLearning(overrideBaseUrl = null) {
+  const { paceUrl } = await getSavedPaceConfig();
   const paceBase = overrideBaseUrl
     ? normalizeApiBase(overrideBaseUrl, DEFAULT_PACE_URL)
-    : await getSavedPaceUrl();
+    : paceUrl;
 
   if (paceBase.includes('placeholder.stei.site')) {
     throw new Error(
-      'Alamat domain PACE belum diisi. Masukkan URL API PACE (mis. https://nama-pace.stei.site/api) di pengaturan Mitra.'
+      'Alamat domain PACE belum diisi. Tekan "Atur Mitra" untuk mengisi URL API PACE & X-API-Key.'
     );
   }
 
@@ -218,4 +255,64 @@ export async function getPaceFoodLearning(overrideBaseUrl = null) {
       : [];
 
   return { paceBase, concepts, materials };
+}
+
+export async function getPacePartnerProgress(userId) {
+  const { paceUrl, paceApiKey } = await getSavedPaceConfig();
+  if (paceUrl.includes('placeholder.stei.site') || !paceApiKey) {
+    return null;
+  }
+  const learnerRef = sanitizeLearnerRef(userId);
+  const [progRes, recRes] = await Promise.all([
+    fetchJsonWithTimeout(`${paceUrl}/partner/learners/${learnerRef}/progress`, {
+      headers: { 'X-API-Key': paceApiKey },
+    }),
+    fetchJsonWithTimeout(`${paceUrl}/partner/learners/${learnerRef}/recommendations`, {
+      headers: { 'X-API-Key': paceApiKey },
+    }),
+  ]);
+  const foodProg = (progRes?.items || []).find((i) => i.concept_id === 'food-vocabulary') || null;
+  const nextRec = (recRes?.items || [])[0] || null;
+  return { foodProg, nextRec, allMastered: Boolean(recRes?.all_mastered) };
+}
+
+export async function startPaceFoodQuiz(userId) {
+  const { paceUrl, paceApiKey } = await getSavedPaceConfig();
+  if (paceUrl.includes('placeholder.stei.site')) {
+    throw new Error('Isi Base URL API PACE terlebih dahulu di menu Atur Mitra.');
+  }
+  if (!paceApiKey) {
+    throw new Error(
+      'X-API-Key PACE belum diisi. Masukkan API key mitra dari tim PACE di menu Atur Mitra.'
+    );
+  }
+  const learnerRef = sanitizeLearnerRef(userId);
+  return fetchJsonWithTimeout(`${paceUrl}/partner/learners/${learnerRef}/assessments`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-API-Key': paceApiKey,
+    },
+    body: JSON.stringify({ concept_id: 'food-vocabulary' }),
+  });
+}
+
+export async function submitPaceFoodQuiz(userId, assessmentId, answersMap) {
+  const { paceUrl, paceApiKey } = await getSavedPaceConfig();
+  const learnerRef = sanitizeLearnerRef(userId);
+  const answers = Object.entries(answersMap).map(([question_id, selected_index]) => ({
+    question_id,
+    selected_index: Number(selected_index),
+  }));
+  return fetchJsonWithTimeout(
+    `${paceUrl}/partner/learners/${learnerRef}/assessments/${encodeURIComponent(assessmentId)}/submit`,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-API-Key': paceApiKey,
+      },
+      body: JSON.stringify({ answers }),
+    }
+  );
 }
