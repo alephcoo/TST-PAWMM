@@ -180,6 +180,7 @@ export default function PartnerScreen({ navigation, user }) {
             value={ghostingUrlInput}
             onChangeText={setGhostingUrlInput}
             placeholder="https://stw.stei.site/api"
+            placeholderTextColor="#94A3B8"
           />
 
           <Text style={styles.configLabel}>Base URL API PACE:</Text>
@@ -189,7 +190,8 @@ export default function PartnerScreen({ navigation, user }) {
             autoCorrect={false}
             value={paceUrlInput}
             onChangeText={setPaceUrlInput}
-            placeholder="https://nama-pace.stei.site/api"
+            placeholder="https://placeholder.stei.site/api"
+            placeholderTextColor="#94A3B8"
           />
 
           <Text style={styles.configLabel}>X-API-Key Mitra PACE (untuk Kuis 15 Soal):</Text>
@@ -200,6 +202,7 @@ export default function PartnerScreen({ navigation, user }) {
             value={paceKeyInput}
             onChangeText={setPaceKeyInput}
             placeholder="Tempel X-API-Key dari tim PACE..."
+            placeholderTextColor="#94A3B8"
           />
 
           <TouchableOpacity style={styles.saveUrlBtn} onPress={handleSaveConfig}>
@@ -425,7 +428,7 @@ const styles = StyleSheet.create({
   sourceTag: { fontSize: 11, color: '#0F766E', backgroundColor: '#CCFBF1', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6, fontWeight: '600' },
   configBox: { backgroundColor: '#FFF', padding: 14, borderRadius: 12, borderWidth: 1, borderColor: '#CBD5E1', marginBottom: 16 },
   configLabel: { fontSize: 12, fontWeight: '600', color: '#334155', marginBottom: 5 },
-  input: { backgroundColor: '#F8FAFC', borderWidth: 1, borderColor: '#CBD5E1', borderRadius: 8, padding: 10, marginBottom: 10, fontSize: 13 },
+  input: { backgroundColor: '#F8FAFC', color: '#0F172A', borderWidth: 1, borderColor: '#CBD5E1', borderRadius: 8, padding: 10, marginBottom: 10, fontSize: 13 },
   saveUrlBtn: { backgroundColor: '#0F766E', padding: 12, borderRadius: 8, alignItems: 'center', marginTop: 2 },
   saveUrlBtnText: { color: '#FFF', fontWeight: 'bold', fontSize: 13 },
   card: { backgroundColor: '#FFF', padding: 15, borderRadius: 12, marginBottom: 10, borderWidth: 1, borderColor: '#E2E8F0' },

@@ -80,24 +80,24 @@ export default function ProfileScreen({ user, onLogout }) {
       <Text style={styles.email}>{user.email}</Text>
 
       <Text style={styles.label}>Usia (tahun)</Text>
-      <TextInput style={styles.input} keyboardType="numeric" value={age} onChangeText={setAge} />
+      <TextInput style={styles.input} keyboardType="numeric" placeholder="20" placeholderTextColor="#94A3B8" value={age} onChangeText={setAge} />
 
       <Text style={styles.label}>Berat Badan (kg)</Text>
-      <TextInput style={styles.input} keyboardType="numeric" value={weight} onChangeText={setWeight} />
+      <TextInput style={styles.input} keyboardType="numeric" placeholder="60" placeholderTextColor="#94A3B8" value={weight} onChangeText={setWeight} />
 
       <Text style={styles.label}>Tinggi Badan (cm)</Text>
-      <TextInput style={styles.input} keyboardType="numeric" value={height} onChangeText={setHeight} />
+      <TextInput style={styles.input} keyboardType="numeric" placeholder="170" placeholderTextColor="#94A3B8" value={height} onChangeText={setHeight} />
 
       <View style={styles.switchRow}>
-        <Text>Riwayat Diabetes (Batasi Gula)</Text>
+        <Text style={styles.switchLabel}>Riwayat Diabetes (Batasi Gula)</Text>
         <Switch value={hasDiabetes} onValueChange={setHasDiabetes} />
       </View>
       <View style={styles.switchRow}>
-        <Text>Riwayat Hipertensi (Batasi Garam)</Text>
+        <Text style={styles.switchLabel}>Riwayat Hipertensi (Batasi Garam)</Text>
         <Switch value={hasHypertension} onValueChange={setHasHypertension} />
       </View>
       <View style={styles.switchRow}>
-        <Text>Sedang Hamil (Batasi Kafein & Alkohol = 0)</Text>
+        <Text style={styles.switchLabel}>Sedang Hamil (Batasi Kafein & Alkohol = 0)</Text>
         <Switch value={isPregnant} onValueChange={setIsPregnant} />
       </View>
 
@@ -119,8 +119,9 @@ const styles = StyleSheet.create({
   title: { fontSize: 22, fontWeight: 'bold', color: '#0F172A', marginTop: 10 },
   email: { fontSize: 13, color: '#64748B', marginBottom: 16 },
   label: { fontSize: 13, fontWeight: '600', color: '#334155', marginBottom: 4 },
-  input: { backgroundColor: '#FFF', borderWidth: 1, borderColor: '#CBD5E1', borderRadius: 8, padding: 10, marginBottom: 12 },
+  input: { backgroundColor: '#FFF', color: '#0F172A', borderWidth: 1, borderColor: '#CBD5E1', borderRadius: 8, padding: 10, marginBottom: 12 },
   switchRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#FFF', padding: 12, borderRadius: 8, marginBottom: 8 },
+  switchLabel: { color: '#1E293B', fontSize: 13.5, flex: 1, paddingRight: 8 },
   saveBtn: { backgroundColor: '#0F766E', padding: 14, borderRadius: 10, alignItems: 'center', marginTop: 12 },
   saveBtnText: { color: '#FFF', fontWeight: 'bold' },
   logoutBtn: { padding: 14, alignItems: 'center', marginTop: 10, marginBottom: 30 },

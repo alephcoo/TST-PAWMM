@@ -47,24 +47,34 @@ export default function LoginScreen({ onLoginSuccess }) {
       </Text>
 
       {isRegister && (
-        <TextInput
-          style={styles.input}
-          placeholder="Nama Lengkap"
-          value={name}
-          onChangeText={setName}
-        />
+        <>
+          <Text style={styles.fieldLabel}>Nama Lengkap</Text>
+          <TextInput
+            style={styles.input}
+            placeholder="Contoh: Budi Santoso"
+            placeholderTextColor="#94A3B8"
+            value={name}
+            onChangeText={setName}
+          />
+        </>
       )}
+
+      <Text style={styles.fieldLabel}>Alamat Email</Text>
       <TextInput
         style={styles.input}
-        placeholder="Email"
+        placeholder="contoh@email.com"
+        placeholderTextColor="#94A3B8"
         autoCapitalize="none"
         keyboardType="email-address"
         value={email}
         onChangeText={setEmail}
       />
+
+      <Text style={styles.fieldLabel}>Password</Text>
       <TextInput
         style={styles.input}
-        placeholder="Password (min. 8 karakter)"
+        placeholder="Minimal 8 karakter"
+        placeholderTextColor="#94A3B8"
         secureTextEntry
         value={password}
         onChangeText={setPassword}
@@ -88,9 +98,19 @@ export default function LoginScreen({ onLoginSuccess }) {
 const styles = StyleSheet.create({
   container: { flex: 1, justifyContent: 'center', padding: 24, backgroundColor: '#F8FAFC' },
   title: { fontSize: 32, fontWeight: 'bold', color: '#0F766E', textAlign: 'center' },
-  subtitle: { fontSize: 14, color: '#64748B', textAlign: 'center', marginBottom: 28, marginTop: 4 },
-  input: { backgroundColor: '#FFF', borderWidth: 1, borderColor: '#CBD5E1', borderRadius: 10, padding: 14, marginBottom: 12 },
+  subtitle: { fontSize: 14, color: '#64748B', textAlign: 'center', marginBottom: 24, marginTop: 4 },
+  fieldLabel: { fontSize: 12.5, fontWeight: '600', color: '#334155', marginBottom: 5 },
+  input: {
+    backgroundColor: '#FFFFFF',
+    color: '#0F172A',
+    borderWidth: 1,
+    borderColor: '#CBD5E1',
+    borderRadius: 10,
+    padding: 13,
+    marginBottom: 12,
+    fontSize: 14,
+  },
   btn: { backgroundColor: '#0F766E', padding: 15, borderRadius: 10, alignItems: 'center', marginTop: 6 },
-  btnText: { color: '#FFF', fontWeight: 'bold', fontSize: 16 },
-  switchText: { color: '#0F766E', textAlign: 'center', marginTop: 18, fontWeight: '500' },
+  btnText: { color: '#FFFFFF', fontWeight: 'bold', fontSize: 16 },
+  switchText: { color: '#0F766E', textAlign: 'center', marginTop: 18, fontWeight: '600' },
 });

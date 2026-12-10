@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Alert, View, StyleSheet } from 'react-native';
+import { Alert, View, Appearance, StyleSheet } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
 import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -184,6 +185,13 @@ export default function App() {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
+    try {
+      if (Appearance?.setColorScheme) {
+        Appearance.setColorScheme('light');
+      }
+    } catch (_) {
+      // Abaikan pada perangkat lama yang tidak mendukung kunci tema
+    }
     setUnauthorizedHandler(() => {
       setUser(null);
       Alert.alert(
@@ -203,6 +211,7 @@ export default function App() {
 
   return (
     <SafeAreaProvider>
+      <StatusBar style="dark" backgroundColor="#F8FAFC" />
       {!user ? (
         <SafeAreaView style={styles.safeScreen} edges={['top', 'bottom']}>
           <LoginScreen onLoginSuccess={setUser} />

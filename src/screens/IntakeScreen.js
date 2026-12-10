@@ -80,6 +80,7 @@ export default function IntakeScreen({ user, route, initialSearch = '' }) {
         <TextInput
           style={styles.searchInput}
           placeholder="Cari makanan/kuliner daerah (mis. Purbayan, Kopi)..."
+          placeholderTextColor="#94A3B8"
           value={search}
           onChangeText={handleSearch}
         />
@@ -143,6 +144,7 @@ export default function IntakeScreen({ user, route, initialSearch = '' }) {
               value={portion}
               onChangeText={setPortion}
               placeholder="Porsi"
+              placeholderTextColor="#94A3B8"
             />
             <TouchableOpacity style={styles.saveBtn} onPress={handleSave} disabled={submitting}>
               <Text style={styles.saveBtnText}>
@@ -160,7 +162,7 @@ const styles = StyleSheet.create({
   container: { flex: 1, padding: 18, backgroundColor: '#F8FAFC' },
   title: { fontSize: 22, fontWeight: 'bold', color: '#0F172A', marginTop: 10, marginBottom: 12 },
   searchRow: { flexDirection: 'row', gap: 8, marginBottom: 12 },
-  searchInput: { flex: 1, backgroundColor: '#FFF', borderWidth: 1, borderColor: '#CBD5E1', borderRadius: 10, padding: 12 },
+  searchInput: { flex: 1, backgroundColor: '#FFF', color: '#0F172A', borderWidth: 1, borderColor: '#CBD5E1', borderRadius: 10, padding: 12 },
   clearBtn: { backgroundColor: '#E2E8F0', justifyContent: 'center', paddingHorizontal: 14, borderRadius: 10 },
   clearBtnText: { color: '#334155', fontWeight: '600', fontSize: 12 },
   emptyText: { textAlign: 'center', color: '#64748B', marginTop: 24 },
@@ -175,7 +177,7 @@ const styles = StyleSheet.create({
   cancelSelectionBtn: { backgroundColor: '#F1F5F9', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8 },
   cancelSelectionText: { color: '#475569', fontSize: 12, fontWeight: '700' },
   row: { flexDirection: 'row', gap: 10 },
-  portionInput: { width: 80, borderWidth: 1, borderColor: '#CBD5E1', borderRadius: 8, padding: 10, textAlign: 'center' },
+  portionInput: { width: 80, backgroundColor: '#FFF', color: '#0F172A', borderWidth: 1, borderColor: '#CBD5E1', borderRadius: 8, padding: 10, textAlign: 'center' },
   saveBtn: { flex: 1, backgroundColor: '#0F766E', borderRadius: 8, justifyContent: 'center', alignItems: 'center' },
   saveBtnText: { color: '#FFF', fontWeight: 'bold' },
 });
